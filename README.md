@@ -36,9 +36,9 @@ MEMORY-POLICY.md              # 长期记忆入库规范
 | 协议 | **OneBot v11** | 正向 WebSocket，`127.0.0.1:3001` |
 | 对话模型 | **DeepSeek** `deepseek-v4-flash` | Planner / Replyer / 表情打标等任务 |
 | 视觉模型 | **DeepSeek** `deepseek-flash-vision` | 图片理解、GIF 动图识别 |
-| 文本嵌入 | **阿里云百炼** `text-embedding-v4` | 1024 维，用于表情包语义匹配与记忆向量化 |
-| 图片嵌入 | **阿里云百炼** `multimodal-embedding-v1` | 1024 维，多模态嵌入，用于图片记忆 |
-| 长期记忆 | **A_Memorix** | MaiBot 内置，SQLite + FTS5 + 向量双通道 |
+| 文本嵌入 | **SiliconFlow** `BAAI/bge-m3` | 1024 维，用于记忆向量化与表情语义匹配；`dimension_request_mode = explicit` |
+| 图片嵌入 | 暂未启用 | 原计划的 `multimodal-embedding-v1` 未配置，图片记忆通道保持关闭 |
+| 长期记忆 | **A_Memorix** | 已启用：SQLite + FTS5 稀疏 + bge-m3 向量双通道，关闭了记忆衰减（防名册类知识被裁剪） |
 
 ### 备用接入路线
 
@@ -95,8 +95,9 @@ Copy-Item ..\config\model_config.toml      .\config\model_config.toml -Force
 Copy-Item ..\host\model_catalog.example.toml .\host\model_catalog.toml -Force
 
 # 4. 填自己的信息
-#   host/model_catalog.toml        -> api_providers 里的 api_key（对话/嵌入可能来自不同厂商）
-#   config/bot_config.toml         -> [bot] qq_account / nickname / alias_names
+#   host/model_catalog.toml -> api_providers 里的 api_key
+#       当前需要两家：DeepSeek（对话/视觉）和 SiliconFlow（嵌入，api.siliconflow.cn）
+#   config/bot_config.toml  -> [bot] qq_account / nickname / alias_names
 
 # 5. 启动（首次会提示同意 EULA）
 maibot run

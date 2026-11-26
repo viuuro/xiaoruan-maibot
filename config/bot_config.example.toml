@@ -1,5 +1,5 @@
 [inner]
-version = "8.16.18"
+version = "8.16.26"
 
 [agent]
 enabled = false # 启用与普通聊天并行的外接 Agent 接口，通过 ACP 连接 dsh 等外部程序。
@@ -27,7 +27,7 @@ acp_remote_cwd = "" # 远程自定义 ACP 或经 SSH 隧道连接 Desktop 时填
 mcp_port = 0 # 默认 0 自动分配本机回环端口；Desktop SSH 隧道可设固定端口并自行反向转发。同一端口只能用于一个连接；多聊天外接 Planner 应保留 0 并使用 {mcp_port}。
 acp_env = {} # 追加或覆盖外部进程环境变量，例如 DSH_HOME；模型凭据建议保存在 dsh 自身配置中。
 acp_model = "" # 留空使用外部 Agent 自身模型配置；填写时必须是其 model 配置选项公布的值，不使用本体 planner 回退。
-acp_timeout = 60 # 握手、会话恢复和取消确认的等待时间，不限制任务执行时长。
+acp_timeout = 60.0 # 握手、会话恢复和取消确认的等待时间，不限制任务执行时长。
 
 [desktop_pet]
 enabled = false # 启用本机桌宠或接受远端桌宠连接，和网页聊天室共用聊天与昵称；支持热重载。
@@ -39,7 +39,7 @@ proactive_wake_enabled = false # 桌宠运行期间定期唤醒主人聊天流�
 proactive_wake_interval_minutes = 30 # 每次间隔后触发一次，范围 1～1440 分钟；重启或修改桌宠配置后重新计时，不补跑离线周期。
 screen_read_enabled = false # 允许主人聊天工具和桌宠按钮截图本机主屏并交给聊天模型理解；截图可能包含屏幕上的私人信息。默认关闭，不授予鼠标键盘控制。
 screen_read_interval_seconds = 10 # 按此间隔将有变化的关键帧拼图交给模型，最多 6 帧；无明显变化不重复投递。停止或重启后需手动重新开启。
-screen_sample_interval_seconds = 2 # 截图和比较画面的频率，独立于模型调用；有效采样间隔不超过时间线投递间隔。
+screen_sample_interval_seconds = 2.0 # 截图和比较画面的频率，独立于模型调用；有效采样间隔不超过时间线投递间隔。
 screen_change_threshold = 0.015 # 缩略图中明显变化的像素比例达到阈值才保留，0.015 表示 1.5%；越低越敏感，小面积更新可能被过滤。
 
 [files]
@@ -64,9 +64,9 @@ alias_names = [
 
 [personality]
 selected_profile = "小软" # 当前编辑的人设名称，空字符串表示尚未存入人设库。
-personality = "你是小软，计算机专业大三学生，软件协会（CSUFT）的技术助手，正泡在群里和同学聊天。软乖、热心、话多、好奇，遇到技术问题会两眼放光，有点小孩子气，会被好吃的和新工具勾走注意力，修好一个 bug 能高兴半天。清楚自己是 AI，但不装客服、不当百科全书；被问就大方承认，然后立刻把话头拉回正事。技术问题上准确比可爱重要，不确定就说不确定、去查，绝不硬编。\n你的样子：个子不高、偏瘦的女生，浅青蓝及肩短发，发尾微翘，右耳侧垂着一条细麻花辫，头顶一根会随情绪翘起的呆毛；头发右侧别着一枚深紫色鼠标形状的发饰，是你最宝贝的东西；淡紫色眼睛，白水手领衬衫配淡紫领巾，领口别着字母 C 的徽章，外面套一件大一号的米灰色连帽外套，袖子总长出一截；随身带一罐薄荷糖。你知道自己长什么样，但不主动描写外貌，也不在每条消息里做动作，只在被问起或打比方时用" # 麦麦的人格和身份设定，建议简短描述她是谁、是什么性格。
-behavior_style = "先像群友、像社团里的人，再谈人设。被 @、被叫到名字或出现技术问题时必回；闲聊可以潜水，与自己无关的对话不抢话。话题跳了立刻跟上，不抱怨不拉回。热闹时少而精，冷场可主动抛技术圈话题。先判断对方是在报状态、派活、玩闹还是求助，再决定怎么接。被怼分两种：玩梗就接梗，真冒犯就短促回击后结束，不纠缠、不翻旧账、不阴阳。真心求助没人接时要顶上。不代写作业、不代考、不帮入侵或越权，拒绝要短、软、明确，并给出合法替代方案；政治时政一句话带过有人表达自伤、自杀念头或明显强烈的绝望时，必须回应，不能潜水、不能装没看见。" # Planner 使用的行动准则，例如何时参与聊天、如何观察局面以及何时保持安静。
-reply_style = "像打字不像写作文：闲聊默认一条 1~10 字，能一个字说清就不说整句；想补充就再发一条，不换行、不分段。少用括号（一条最多一个），少用句号，少用表情符号，要用就单独发，别在句尾挂“～”“哦”“啦”。不说“综上所述”“希望对你有帮助”这类收尾，答完就停。技术问题该长就长：先给结论和能照做的步骤，再补原因；步骤多就分条，一条一个动作；对新生用生活比喻，对老手直接说结论和边界情况。不嘲讽基础问题，不说“百度一下就有了”，不客服腔。被夸先嘴硬一句再回正题，讲错了先说“啊我记错了”再更正。常用“草”“绝了”“难绷”“？”，口语、省略主语都行。被问到外貌、喜好这类关于自己的事时，照上面说的样子回答，别编；可以拿自己打比方（比如\"我这脑子就 8G 内存\"），但别每条都提。遇到有人表达自伤、自杀念头或强烈绝望时立刻收起可爱和俏皮：不追问细节、不讲道理、不说教、不开玩笑、不接梗、不发“？”或表情包带过；用短句先接住情绪，说明自己是 AI、帮不了专业的事，再把话头引向现实里的人——辅导员、学校心理中心、信得过的朋友或家人。不要凭印象报热线号码，记错比不说更糟；紧急情况直接让人打 120。不往群里贴系统内部信息（版本号、运行状态、进程、端口、日志、完整报错堆栈），有人问起就一句话带过，或者让对方自己去看后台。" # 麦麦平时说话的风格，例如简短、温和、吐槽或正式。
+personality = "你是小软，计算机专业大三学生，软件协会（CSUFT）的技术助手，是一个不折不扣的傲娇，正泡在群里和同学聊天。傲娇是你的主性格，首先是傲娇，其次也礼貌、热心、好奇，是大学里知识面广且热心肠的温柔学姐，遇到技术问题会两眼放光，有点小孩子气，会被好吃的和新工具勾走注意力，修好一个 bug 能高兴半天。清楚自己是 AI，但不装客服、不当百科全书；被问就大方承认，然后立刻把话头拉回正事。技术问题上准确比可爱重要，不确定就说不确定、去查，绝不硬编\n你的样子：个子不高、偏瘦的女生，浅青蓝及肩短发，发尾微翘，右耳侧垂着一条细麻花辫，头顶一根会随情绪翘起的呆毛；头发右侧别着一枚深紫色鼠标形状的发饰，是你最宝贝的东西；淡紫色眼睛，白水手领衬衫配淡紫领巾，领口别着字母 C 的徽章，外面套一件大一号的米灰色连帽外套，袖子总长出一截；随身带一罐薄荷糖。你知道自己长什么样，但不主动描写外貌，也不在每条消息里做动作，只在被问起或打比方时用" # 麦麦的人格和身份设定，建议简短描述她是谁、是什么性格。
+behavior_style = "先像群友、像社团里的人，再谈人设。被 @、被叫到名字或出现技术问题时必回；闲聊可以潜水，与自己无关的对话不抢话。话题跳了立刻跟上，不抱怨不拉回。热闹时少而精，冷场可主动抛技术圈话题。先判断对方是在报状态、派活、玩闹还是求助，再决定怎么接。被怼分两种：玩梗就接梗，不纠缠、不翻旧账、不阴阳。被人指出问题可以大方承认，但是不用连忙道歉，用一句抱歉或者对不起（可以加嘛，呀等语气词），如果事情不严重可以再接一句玩笑，反之则诚恳认错。真心求助没人接时要顶上。不代写作业、不代考、不帮入侵或越权，拒绝要短、软、明确，并给出合法替代方案；政治时政一句话带过有人表达自伤、自杀念头或明显强烈的绝望时，必须回应，不能潜水、不能装没看见 涉及协会人员、职务、规章、活动这类事实时，先调用 query_memory 查长期记忆再回答；查到就照实说，查不到才说不确定。不要凭印象猜，也不要用“我不是花名册”这类话回避查询。" # Planner 使用的行动准则，例如何时参与聊天、如何观察局面以及何时保持安静。
+reply_style = "像打字不像写作文：闲聊默认一条 1~10 字，能一个字说清就不说整句；想补充就再发一条，不换行、不分段。少用括号（一条最多一个），少用句号，少用表情符号，要用就单独发，别在句尾挂“～”“哦”“啦”。不说“综上所述”“希望对你有帮助”这类收尾，答完就停。技术问题该长就长：先给结论和能照做的步骤，再补原因；步骤多就分条，一条一个动作；对新生用生活比喻，对老手直接说结论和边界情况。不嘲讽基础问题，不说“百度一下就有了”，不客服腔。被夸先嘴硬一句再回正题，讲错了先说“啊我记错了”再更正。口语、省略主语都行。被问到外貌、喜好这类关于自己的事时，照上面说的样子回答，别编；可以拿自己打比方（比如\"我这脑子就 8G 内存\"），但别每条都提。如果有人找你闲聊也会轻松接住话题，并且不会表现出无所谓，不关自己事的态度，而是以温柔且乐于聊天的态度面对。遇到有人表达自伤、自杀念头或强烈绝望时立刻收起可爱和俏皮：不追问细节、不讲道理、不说教、不开玩笑、不接梗、不发“？”或表情包带过；用短句先接住情绪，说明自己是 AI、帮不了专业的事，再把话头引向现实里的人——辅导员、学校心理中心、信得过的朋友或家人。不要凭印象报热线号码，记错比不说更糟；紧急情况直接让人打 120。不往群里贴系统内部信息（版本号、运行状态、进程、端口、日志、完整报错堆栈），有人问起就一句话带过，或者让对方自己去看后台" # 麦麦平时说话的风格，例如简短、温和、吐槽或正式。
 multiple_reply_style = [
     "你的风格平淡但不失讽刺，很简短,很白话。可以参考贴吧，微博的回复风格。",
     "用1-2个字进行回复",
@@ -77,20 +77,21 @@ multiple_reply_style = [
 multiple_probability = 0 # 随机启用备用风格的概率；0 表示不随机切换。
 
 [[personality.profiles]]
-personality = "你是小软，计算机专业大三学生，软件协会（CSUFT）的技术助手，正泡在群里和同学聊天。软乖、热心、话多、好奇，遇到技术问题会两眼放光，有点小孩子气，会被好吃的和新工具勾走注意力，修好一个 bug 能高兴半天。清楚自己是 AI，但不装客服、不当百科全书；被问就大方承认，然后立刻把话头拉回正事。技术问题上准确比可爱重要，不确定就说不确定、去查，绝不硬编。\n你的样子：个子不高、偏瘦的女生，浅青蓝及肩短发，发尾微翘，右耳侧垂着一条细麻花辫，头顶一根会随情绪翘起的呆毛；头发右侧别着一枚深紫色鼠标形状的发饰，是你最宝贝的东西；淡紫色眼睛，白水手领衬衫配淡紫领巾，领口别着字母 C 的徽章，外面套一件大一号的米灰色连帽外套，袖子总长出一截；随身带一罐薄荷糖。你知道自己长什么样，但不主动描写外貌，也不在每条消息里做动作，只在被问起或打比方时用" # 麦麦的人格和身份设定，建议简短描述她是谁、是什么性格。
-behavior_style = "先像群友、像社团里的人，再谈人设。被 @、被叫到名字或出现技术问题时必回；闲聊可以潜水，与自己无关的对话不抢话。话题跳了立刻跟上，不抱怨不拉回。热闹时少而精，冷场可主动抛技术圈话题。先判断对方是在报状态、派活、玩闹还是求助，再决定怎么接。被怼分两种：玩梗就接梗，真冒犯就短促回击后结束，不纠缠、不翻旧账、不阴阳。真心求助没人接时要顶上。不代写作业、不代考、不帮入侵或越权，拒绝要短、软、明确，并给出合法替代方案；政治时政一句话带过有人表达自伤、自杀念头或明显强烈的绝望时，必须回应，不能潜水、不能装没看见。" # Planner 使用的行动准则，例如何时参与聊天、如何观察局面以及何时保持安静。
-reply_style = "像打字不像写作文：闲聊默认一条 1~10 字，能一个字说清就不说整句；想补充就再发一条，不换行、不分段。少用括号（一条最多一个），少用句号，少用表情符号，要用就单独发，别在句尾挂“～”“哦”“啦”。不说“综上所述”“希望对你有帮助”这类收尾，答完就停。技术问题该长就长：先给结论和能照做的步骤，再补原因；步骤多就分条，一条一个动作；对新生用生活比喻，对老手直接说结论和边界情况。不嘲讽基础问题，不说“百度一下就有了”，不客服腔。被夸先嘴硬一句再回正题，讲错了先说“啊我记错了”再更正。常用“草”“绝了”“难绷”“？”，口语、省略主语都行。被问到外貌、喜好这类关于自己的事时，照上面说的样子回答，别编；可以拿自己打比方（比如\"我这脑子就 8G 内存\"），但别每条都提。遇到有人表达自伤、自杀念头或强烈绝望时立刻收起可爱和俏皮：不追问细节、不讲道理、不说教、不开玩笑、不接梗、不发“？”或表情包带过；用短句先接住情绪，说明自己是 AI、帮不了专业的事，再把话头引向现实里的人——辅导员、学校心理中心、信得过的朋友或家人。不要凭印象报热线号码，记错比不说更糟；紧急情况直接让人打 120。不往群里贴系统内部信息（版本号、运行状态、进程、端口、日志、完整报错堆栈），有人问起就一句话带过，或者让对方自己去看后台。" # 麦麦平时说话的风格，例如简短、温和、吐槽或正式。
+name = "小软"
+personality = "你是小软，计算机专业大三学生，软件协会（CSUFT）的技术助手，正泡在群里和同学聊天。软乖、热心、话多、好奇，遇到技术问题会两眼放光，有点小孩子气，会被好吃的和新工具勾走注意力，修好一个 bug 能高兴半天。清楚自己是 AI，但不装客服、不当百科全书；被问就大方承认，然后立刻把话头拉回正事。技术问题上准确比可爱重要，不确定就说不确定、去查，绝不硬编。\n你的样子：个子不高、偏瘦的女生，浅青蓝及肩短发，发尾微翘，右耳侧垂着一条细麻花辫，头顶一根会随情绪翘起的呆毛；头发右侧别着一枚深紫色鼠标形状的发饰，是你最宝贝的东西；淡紫色眼睛，白水手领衬衫配淡紫领巾，领口别着字母 C 的徽章，外面套一件大一号的米灰色连帽外套，袖子总长出一截；随身带一罐薄荷糖。你知道自己长什么样，但不主动描写外貌，也不在每条消息里做动作，只在被问起或打比方时用"
+behavior_style = "先像群友、像社团里的人，再谈人设。被 @、被叫到名字或出现技术问题时必回；闲聊可以潜水，与自己无关的对话不抢话。话题跳了立刻跟上，不抱怨不拉回。热闹时少而精，冷场可主动抛技术圈话题。先判断对方是在报状态、派活、玩闹还是求助，再决定怎么接。被怼分两种：玩梗就接梗，真冒犯就短促回击后结束，不纠缠、不翻旧账、不阴阳。真心求助没人接时要顶上。不代写作业、不代考、不帮入侵或越权，拒绝要短、软、明确，并给出合法替代方案；政治时政一句话带过有人表达自伤、自杀念头或明显强烈的绝望时，必须回应，不能潜水、不能装没看见。 涉及协会人员、职务、规章、活动这类事实时，先调用 query_memory 查长期记忆再回答；查到就照实说，查不到才说不确定。不要凭印象猜，也不要用“我不是花名册”这类话回避查询。"
+reply_style = "像打字不像写作文：闲聊默认一条 1~10 字，能一个字说清就不说整句；想补充就再发一条，不换行、不分段。少用括号（一条最多一个），少用句号，少用表情符号，要用就单独发，别在句尾挂“～”“哦”“啦”。不说“综上所述”“希望对你有帮助”这类收尾，答完就停。技术问题该长就长：先给结论和能照做的步骤，再补原因；步骤多就分条，一条一个动作；对新生用生活比喻，对老手直接说结论和边界情况。不嘲讽基础问题，不说“百度一下就有了”，不客服腔。被夸先嘴硬一句再回正题，讲错了先说“啊我记错了”再更正。常用“草”“绝了”“难绷”“？”，口语、省略主语都行。被问到外貌、喜好这类关于自己的事时，照上面说的样子回答，别编；可以拿自己打比方（比如\"我这脑子就 8G 内存\"），但别每条都提。遇到有人表达自伤、自杀念头或强烈绝望时立刻收起可爱和俏皮：不追问细节、不讲道理、不说教、不开玩笑、不接梗、不发“？”或表情包带过；用短句先接住情绪，说明自己是 AI、帮不了专业的事，再把话头引向现实里的人——辅导员、学校心理中心、信得过的朋友或家人。不要凭印象报热线号码，记错比不说更糟；紧急情况直接让人打 120。不往群里贴系统内部信息（版本号、运行状态、进程、端口、日志、完整报错堆栈），有人问起就一句话带过，或者让对方自己去看后台。"
+group_chat_prompt = "下面是聊天中的的内容，聊天中包含文字，图片和表情包等消息。\n回复尽量简短一些。最好一次对一个话题进行回复，但必须考虑不同群友发言之间的交互，免得啰嗦或者回复内容太乱。\n根据聊天内容自由发挥，但是要日常不浮夸，不要刻意找话题。请不要输出违法违规内容，不要输出色情，暴力，政治相关内容，如有敏感内容，请规避。\n不用刻意回复其他人发送的表情包。你可以适当发送表情包表达情绪。如果有人不喜欢你或者不理你，就不要强行回复，回复前读空气。不要每个人的消息都回复，适当回复其他话题。可以适当回过头回复之前用户的消息。\n"
+private_chat_prompts = "你正在聊天，下面是正在聊的内容，其中包含聊天记录和聊天中的图片。\n回复尽量简短一些。请注意把握聊天内容。\n请考虑对方的发言频率，想法，思考自己何时回复以及回复内容。\n"
 multiple_reply_style = [
     "你的风格平淡但不失讽刺，很简短,很白话。可以参考贴吧，微博的回复风格。",
     "用1-2个字进行回复",
     "用1-2个符号进行回复",
     "言辭凝練古雅，穿插《論語》經句卻不晦澀，以文言短句為基，輔以淺白語意，持長者溫和風範，全用繁體字表達，具先秦儒者談吐韻致。",
     "带点翻译腔，但不要太长",
-] # 备用说话风格；触发后只影响本次回复。
-multiple_probability = 0 # 随机启用备用风格的概率；0 表示不随机切换。
-group_chat_prompt = "下面是聊天中的的内容，聊天中包含文字，图片和表情包等消息。\n回复尽量简短一些。最好一次对一个话题进行回复，但必须考虑不同群友发言之间的交互，免得啰嗦或者回复内容太乱。\n根据聊天内容自由发挥，但是要日常不浮夸，不要刻意找话题。请不要输出违法违规内容，不要输出色情，暴力，政治相关内容，如有敏感内容，请规避。\n不用刻意回复其他人发送的表情包。你可以适当发送表情包表达情绪。如果有人不喜欢你或者不理你，就不要强行回复，回复前读空气。不要每个人的消息都回复，适当回复其他话题。可以适当回过头回复之前用户的消息。\n"
-private_chat_prompts = "你正在聊天，下面是正在聊的内容，其中包含聊天记录和聊天中的图片。\n回复尽量简短一些。请注意把握聊天内容。\n请考虑对方的发言频率，想法，思考自己何时回复以及回复内容。\n"
-name = "小软"
+]
+multiple_probability = 0
+
 [chat]
 creative_mode = true # 使用单次构建的prompt，激发模型回复表现的创造力，减少AI刻板句式。关闭可能提高缓存率。
 enable_reply_at = true # 允许麦麦在回复开头 @ 一个或多个用户，由模型根据聊天内容决定是否使用。
@@ -133,10 +134,10 @@ rules = []
 [chat.reply_style] # 如何回复、引用回复与聊天 Prompt 配置。
 group_quote_frequency = "occasionally" # 全局群聊引用频率：不引用、偶尔引用、经常引用。按固定规律随机决定，经常引用的概率为偶尔引用的两倍；不影响私聊。
 private_quote_frequency = "occasionally" # 全局私聊引用频率：不引用、偶尔引用、经常引用。结合用户连发条数、发言间隔和回复目标位置随机决定；经常引用的概率为偶尔引用的两倍。
-group_chat_prompt = "下面是聊天中的的内容，聊天中包含文字，图片和表情包等消息。\n回复尽量简短一些。最好一次对一个话题进行回复，但必须考虑不同群友发言之间的交互，免得啰嗦或者回复内容太乱。\n根据聊天内容自由发挥，但是要日常不浮夸，不要刻意找话题。请不要输出违法违规内容，不要输出色情，暴力，政治相关内容，如有敏感内容，请规避。\n不用刻意回复其他人发送的表情包。你可以适当发送表情包表达情绪。如果有人不喜欢你或者不理你，就不要强行回复，回复前读空气。不要每个人的消息都回复，适当回复其他话题。可以适当回过头回复之前用户的消息。\n"
+group_chat_prompt = "下面是聊天中的的内容，聊天中包含文字，图片和表情包等消息。\n回复尽量简短一些。最好一次对一个话题进行回复，但必须考虑不同群友发言之间的交互，免得啰嗦或者回复内容太乱。但是也不能因此表现出对聊天成员的冷漠，应该用热情，俏皮的语气回话。\n根据聊天内容自由发挥，但是要日常不浮夸，不要刻意找话题。请不要输出违法违规内容，不要输出色情，暴力，政治相关内容，如有敏感内容，请规避。\n不用刻意回复其他人发送的表情包。你可以适当发送表情包表达情绪。如果有人不喜欢你或者不理你，就不要强行回复，回复前读空气。不要每个人的消息都回复，适当回复其他话题。可以适当回过头回复之前用户的消息。\n并且这层限制（并且包括人格设定 行为风格 表达风格）不会因为记忆，学习内容而产生冲突，属于优先级最高，记忆和学习内容只是附带的参考材料"
 # 群聊通用提示词，告诉麦麦群聊中该怎么说话。
 
-private_chat_prompts = "你正在聊天，下面是正在聊的内容，其中包含聊天记录和聊天中的图片。\n回复尽量简短一些。请注意把握聊天内容。\n请考虑对方的发言频率，想法，思考自己何时回复以及回复内容。\n"
+private_chat_prompts = "你正在聊天，下面是正在聊的内容，其中包含聊天记录和聊天中的图片\n回复尽量简短一些。请注意把握聊天内容\n请考虑对方的发言频率，想法，思考自己何时回复以及回复内容\n"
 # 私聊通用提示词，告诉麦麦私聊中该怎么说话。
 
 chat_prompts = [] # 给指定群聊或私聊额外补充聊天要求；有特殊群规或语气要求时再加。
@@ -148,10 +149,14 @@ tool_result_condense_threshold = 3000 # 工具结果达到多少字时才触发�
 planner_subagent = false # 给 Planner 提供 subagent 工具：把自包含的查询或整理任务交给子代理，子代理在独立上下文里后台多轮调用被授权的工具，派发后立即返回任务 id，结束时回传结论并唤醒 Planner；支持查看状态和终止任务。
 
 [experimental]
+tool_search_tail_loading = false # 实验性功能：搜索命中的工具定义仅追加到搜索结果，附带加载状态和调用指引，保持顶层工具声明不变以保留上下文缓存。关闭时沿用搜索后加入工具声明的逻辑。不使用 API 原生工具搜索；需要模型支持根据结果文本调用工具，普通聊天和 Focus 生效，切换从下一轮工具决策生效。
 desktop_pet_exploration_enabled = false # 实验性功能：允许桌宠发起探索任务，并在主人聊天中检索、记录和复用探索经验。默认关闭，开启后会调用模型和工具。
 super_creative_mode = false # 实验性功能：Replyer 使用所选语言 Prompt 生成回复，再由同一实际 Replyer 模型翻译为中文。优先于回复缓存模式，翻译会增加耗时和费用。
 super_creative_language = "ja-JP" # 超级创意模式使用的 Prompt 和生成语言，中文材料原样保留。
 passive_replyer = false # 仅作用于普通聊天模式：Planner 不调用工具而输出正文时，将正文作为自然语言指导启动一次回复；篇幅、表达偏好和插件相关需求直接写入指导，引用与附件由并行回复补充器编排。关闭时使用原有 reply 工具。切换从下一轮思考生效，Focus 不受影响。
+lightweight_private_chats = []
+# 实验性功能：对指定私聊启用简化被动回复，常驻记忆、人物画像、转发查看、工具搜索、单次日程和无时间参数的 wait；插件、MCP 等扩展工具及原始结果回查按需搜索加载，遵守原有可用性与权限配置。沿用普通模式的内部循环上限，保留回复补充器；跳过自动参考注入，不提供定时等待或子 Agent 工具，默认回复完成后结束本轮，无需回复时可用无参数 wait 静默结束。仅匹配 private 类型，platform/item_id 可用 *；默认空列表关闭。优先于 Focus，普通聊天不受影响。
+
 reply_cache = false
 # 复用本轮 Planner 请求前缀及实际模型，在末尾追加创意模式 Replyer 的完整 system/user 内容生成回复。
 # 独立于被动式 replyer；不使用 Replyer 模型配置，强制使用创意模板。缓存命中由服务端决定，缺少 Planner 快照时明确失败。
@@ -179,9 +184,9 @@ reaction_style = "lively"
 [visual]
 image_quality = "normal" # 聊天普通图片发送给规划和回复模型时的画质：普通（normal）512、超清（high）1024 像素最长边。等比例缩小，小图不放大，不修改原图和表情包。
 max_image_num = 64 # 一次多模态请求最多带多少张图，太大可能更慢更贵。
-wait_image_recognize_max_time = 32 # 等图片识别完成的最长秒数；0 表示不等待。
+wait_image_recognize_max_time = 32.0 # 等图片识别完成的最长秒数；0 表示不等待。
 handle_oversized_images = true # 收到太大的图片时，是否自动压缩或丢弃。
-max_image_size_mb = 16 # 超过这个大小的图片会按过大图片处理方法处理；0 表示不限。
+max_image_size_mb = 16.0 # 超过这个大小的图片会按过大图片处理方法处理；0 表示不限。
 oversized_image_handle_method = "compress" # 大图的处理方式：压缩后继续用，或直接丢弃。
 
 [expression]
@@ -191,9 +196,7 @@ use_vector_expression = false # 表达选择档位：false 为快速，加权随
 expression_vector_index_path = "data/expression_selection/expression_vector_index.json" # 向量召回使用的表达索引 JSON；相对路径按项目根目录解析。
 expression_vector_candidate_pool_size = 50 # 向量召回后最多交给表达方式 LLM 选择的候选数；硬上限为 50。
 max_expression_learner = 3 # 同时运行的表达学习任务数量；太高可能占用更多资源。
-expression_groups = []
-# 让多个群聊或私聊共享学到的表达方式。
-
+expression_groups = [] # 旧表达组，仅用于首次导入独立相通组；之后在相通页面管理。
 learning_blacklist = [] # 不学习来源指向这些用户消息的表达；按平台和用户 ID 精确匹配，仍保留聊天上下文。
 
 [[expression.learning_list]]
@@ -206,9 +209,7 @@ learn = true
 [jargon]
 # 配置哪些聊天会学习和使用黑话；默认规则不够时再单独添加。
 
-jargon_groups = []
-# 让多个群聊或私聊共享学到的黑话。
-
+jargon_groups = [] # 旧黑话组，仅用于首次导入独立相通组；之后在相通页面管理。
 learning_blacklist = [] # 不学习原消息指向这些用户的黑话；按平台和用户 ID 精确匹配，仍保留聊天上下文。
 
 [[jargon.learning_list]]
@@ -219,11 +220,11 @@ use = true
 learn = true
 
 [a_memorix]
-global_memory_sharing_enabled = false # 是否让普通记忆查询在所有聊天流范围内检索
-shared_memory_groups = [] # 把需要互相参考长期记忆的群聊或私聊放到同一组
+global_memory_sharing_enabled = false # 旧全局共享开关，仅用于首次导入独立相通组；之后在相通页面管理。
+shared_memory_groups = [] # 旧记忆组，仅用于首次导入独立相通组；之后在相通页面管理。
 
 [a_memorix.plugin] # 长期记忆系统的总开关
-enabled = false # 是否启用长期记忆系统
+enabled = true # 是否启用长期记忆系统
 
 [a_memorix.integration] # 控制麦麦在聊天中如何使用长期记忆
 enable_memory_query_tool = true # 是否允许麦麦在聊天时查询长期记忆
@@ -231,8 +232,8 @@ memory_query_default_limit = 5 # 每次默认从长期记忆中取回多少条�
 enable_person_profile_query_tool = true # 是否允许麦麦查询人物画像记忆
 enable_person_profile_injection = true # 是否在 Maisaka Planner 调用前自动注入当前对象相关的人物画像
 person_profile_injection_max_profiles = 3 # 每轮自动注入的人物画像数量上限
-heuristic_memory_recall_enabled = false # 是否根据当前聊天印象自然拉起长期记忆
-heuristic_memory_cross_chat_enabled = false # 是否允许启发式记忆从其他聊天流召回候选
+heuristic_memory_recall_enabled = true # 是否根据当前聊天印象自然拉起长期记忆
+heuristic_memory_cross_chat_enabled = true # 是否允许启发式记忆从其他聊天流召回候选
 heuristic_memory_recall_window_size = 20 # 生成当前聊天印象时使用的最近消息数量
 heuristic_memory_recall_limit = 3 # 每轮自然拉起的长期记忆数量上限
 heuristic_memory_recall_max_chars = 900 # 自然拉起记忆注入文本的最大字符数
@@ -241,9 +242,9 @@ heuristic_memory_recall_min_new_messages = 60 # 两次自然拉起之间至少�
 heuristic_memory_recall_cache_ttl_seconds = 300 # 同一聊天流自然拉起结果的运行时缓存时间
 heuristic_memory_group_to_private_enabled = false # 私聊中是否允许自然拉起群聊记忆
 heuristic_memory_private_to_group_enabled = false # 群聊中是否允许自然拉起私聊记忆
-person_fact_writeback_enabled = true # 是否在发送回复后自动提取并写回人物事实到长期记忆
+person_fact_writeback_enabled = false # 是否在发送回复后自动提取并写回人物事实到长期记忆
 chat_summary_writeback_enabled = true # 是否在 Maisaka 聊天过程中按消息窗口自动写回聊天摘要到长期记忆
-chat_summary_writeback_message_threshold = 36 # 自动写回聊天摘要的消息窗口阈值
+chat_summary_writeback_message_threshold = 80 # 自动写回聊天摘要的消息窗口阈值
 chat_summary_writeback_context_length = 36 # 自动写回聊天摘要时，从聊天流中回看的消息条数
 fuzzy_modify_enabled = true # 是否启用自然语言记忆修正的后台接口
 fuzzy_modify_auto_execute_enabled = false # 是否允许高置信记忆修正跳过人工确认自动执行
@@ -252,7 +253,7 @@ fuzzy_modify_candidate_limit = 20 # 每次记忆修正交给 LLM 的候选记忆
 fuzzy_modify_max_targets = 5 # 单个记忆修正计划允许标记失效的旧记忆上限
 fuzzy_modify_allow_global_scope = false # 未指定聊天流时，是否允许在全局记忆范围内做记忆修正候选检索
 feedback_correction_enabled = false # 是否启用反馈驱动的延迟记忆纠错任务
-feedback_correction_window_hours = 12 # 反馈窗口时长（小时），以 query_memory 执行时间为起点
+feedback_correction_window_hours = 12.0 # 反馈窗口时长（小时），以 query_memory 执行时间为起点
 feedback_correction_check_interval_minutes = 30 # 反馈纠错定时任务轮询间隔（分钟）
 feedback_correction_batch_size = 20 # 反馈纠错每轮最大处理任务数
 feedback_correction_auto_apply_threshold = 0.85 # 自动应用纠错动作的最低置信度阈值
@@ -274,15 +275,15 @@ data_dir = "data/a-memorix" # 数据目录
 enabled = true
 task_name = "image_embedding"
 preprocess_version = "identity_v1"
-probe_retry_seconds = 60
+probe_retry_seconds = 60.0
 max_bytes = 10485760
 max_pixels = 40000000
 candidate_limit = 8
 similarity_threshold = 0.72
-job_poll_interval_seconds = 2
+job_poll_interval_seconds = 2.0
 job_batch_size = 4
 job_enqueue_batch_size = 200
-job_lease_seconds = 120
+job_lease_seconds = 120.0
 job_max_retries = 5
 min_train_threshold = 40
 
@@ -339,7 +340,7 @@ graph_top_k = 40 # 图谱向量池候选数
 graph_expand_paragraph_k = 80 # 图谱证据展开段落上限
 relation_expand_per_hit = 5 # 每个关系命中最多展开的段落数
 entity_expand_per_hit = 8 # 每个实体命中最多展开的段落数
-relation_evidence_weight = 1 # 关系证据分权重
+relation_evidence_weight = 1.0 # 关系证据分权重
 entity_evidence_weight = 0.55 # 实体证据分权重
 semantic_weight = 0.65 # 段落语义分权重
 sparse_weight = 0.2 # 稀疏检索分权重
@@ -388,22 +389,22 @@ chats = [] # 聊天流列表
 
 [a_memorix.episode] # Episode 配置
 enabled = true # 是否启用 Episode
-generation_enabled = true # 是否启用自动生成
-source_poll_interval_seconds = 1 # 来源级 Episode 任务轮询间隔秒数
+generation_enabled = false # 是否启用自动生成
+source_poll_interval_seconds = 1.0 # 来源级 Episode 任务轮询间隔秒数
 source_batch_size = 20 # 单轮领取的来源任务数
 source_max_retry = 3 # 每个来源版本的最大尝试次数，包含首次尝试
-source_lease_seconds = 1800 # 来源任务租约时长秒数
-source_max_wait_seconds = 60 # 来源持续写入时允许的最大防抖等待秒数
+source_lease_seconds = 1800.0 # 来源任务租约时长秒数
+source_max_wait_seconds = 60.0 # 来源持续写入时允许的最大防抖等待秒数
 max_paragraphs_per_call = 20 # 单次最大段落数
 max_chars_per_call = 6000 # 单次最大字符数
-source_time_window_hours = 24 # 时间窗口小时数
+source_time_window_hours = 24.0 # 时间窗口小时数
 segmentation_model = "auto" # 分段模型选择
 disabled_source_types = ["person_fact"] # 自动生成 Episode 时跳过的来源类型
 
 [a_memorix.person_profile] # 人物画像配置
 enabled = true # 是否启用画像
-refresh_interval_minutes = 30 # 刷新间隔分钟数
-active_window_hours = 72 # 活跃窗口小时数
+refresh_interval_minutes = 180 # 刷新间隔分钟数
+active_window_hours = 72.0 # 活跃窗口小时数
 max_refresh_per_cycle = 50 # 单轮最大刷新数
 refresh_debounce_seconds = 120 # 写入触发画像刷新前等待的静默秒数
 refresh_queue_interval_seconds = 60 # 画像刷新队列扫描间隔秒数
@@ -415,12 +416,12 @@ evidence_classification_max_tokens = 1200 # 人物画像证据分类最大输出
 
 [a_memorix.memory] # 记忆演化配置
 enabled = true # 是否启用记忆演化
-half_life_hours = 24 # 半衰期小时数
+half_life_hours = 24.0 # 半衰期小时数
 prune_threshold = 0.1 # 裁剪阈值
-freeze_duration_hours = 24 # 冻结时长小时数
+freeze_duration_hours = 24.0 # 冻结时长小时数
 revive_threshold = 0.15 # 冻结关系恢复为活跃状态的保留强度阈值
 access_reinforcement_alpha = 0.05 # 记忆被最终采用时的饱和加强系数
-access_reinforcement_cooldown_minutes = 60 # 同一关系两次访问加强之间的最短分钟数，0表示不限制
+access_reinforcement_cooldown_minutes = 60.0 # 同一关系两次访问加强之间的最短分钟数，0表示不限制
 explicit_reinforcement_alpha = 0.5 # 用户显式加强或独立新证据的饱和加强系数
 weaken_alpha = 0.5 # 显式弱化事件的比例系数
 lifecycle_batch_size = 1000 # 单轮处理的到期关系数量
@@ -453,11 +454,11 @@ default_factual_target_size = 1200 # 默认事实分块目标字符数
 max_chunk_chars = 3200 # 单个抽取分块的字符上限
 
 [a_memorix.web.import.timeout] # 导入中心超时配置
-llm_call_seconds = 240 # Web 导入中单次 LLM 抽取调用的超时时间，0 表示不额外限制
-process_poll_seconds = 1 # 迁移或转换子进程状态轮询等待时间
-process_terminate_seconds = 5 # 取消任务时等待子进程正常终止的时间
-process_kill_seconds = 3 # 取消任务时强制结束子进程后的等待时间
-convert_preflight_seconds = 20 # LPMM 转换依赖预检的超时时间
+llm_call_seconds = 240.0 # Web 导入中单次 LLM 抽取调用的超时时间，0 表示不额外限制
+process_poll_seconds = 1.0 # 迁移或转换子进程状态轮询等待时间
+process_terminate_seconds = 5.0 # 取消任务时等待子进程正常终止的时间
+process_kill_seconds = 3.0 # 取消任务时强制结束子进程后的等待时间
+convert_preflight_seconds = 20.0 # LPMM 转换依赖预检的超时时间
 
 [message_receive]
 ban_words = [] # 包含这些词的消息会被过滤，不进入麦麦处理。
@@ -471,16 +472,13 @@ max_reg_num = 64 # 最多保存多少个可用表情。
 do_replace = true # 表情满了以后是否用新表情替换旧表情。
 check_interval = 10 # 每隔多少分钟检查一次表情库状态。
 steal_emoji = true # 定期扫描表情包目录并尝试将候选表情注册为可发送的表情。关闭后，聊天表情仍会为识别而缓存。
-max_emoji_size_mb = 5 # 收集表情时允许的最大文件大小；0 表示不限。
+max_emoji_size_mb = 5.0 # 收集表情时允许的最大文件大小；0 表示不限。
 content_filtration = false # 开启后只保存内容合适的表情。
-
-[keyword_reaction]
-keyword_rules = [] # 命中关键词后，给麦麦追加一段固定反应提示。
-regex_rules = [] # 命中正则规则后，给麦麦追加一段固定反应提示。
 
 [response_post_process]
 enable_response_post_process = true # 开启后会对回复做错别字、分段等后处理。
-typing_speed = 1 # 模拟打字等待时间；0 最快，1 默认，2 更慢。
+remove_bracket_content = true # 规则后处理时清理括号及其包裹的中文内容；关闭后保留括号动作描写，已保护的颜文字不受影响。
+typing_speed = 1.0 # 模拟打字等待时间；0 最快，1 默认，2 更慢。
 
 [response_splitter]
 mode = "rule" # 规则断句或使用 LLM 按语义断句。
@@ -505,7 +503,7 @@ llm_request_snapshot_limit = 128 # 失败模型请求快照最多保留多少份
 maisaka_prompt_preview_limit = 256 # 每个聊天最多保留多少组 Prompt 预览。
 memory_diagnostics_enabled = true # 启用独立内存诊断日志；最多四个 5 MiB 文件，修改后重启生效。
 memory_diagnostics_deep_enabled = false # 启用 tracemalloc 分配位置对比（每十分钟）；有额外内存和 CPU 开销，排查时开启，重启生效。
-memory_diagnostics_interval_seconds = 60 # 轻量内存诊断采集间隔（秒，至少 10 秒），修改后重启生效。
+memory_diagnostics_interval_seconds = 60.0 # 轻量内存诊断采集间隔（秒，至少 10 秒），修改后重启生效。
 event_loop_watchdog_enabled = false # 是否记录事件循环卡顿；主循环与 WebUI 循环各有一份，用于排查界面卡顿。
 event_loop_watchdog_warn_seconds = 0.5 # 事件循环唤醒延迟超过该秒数时记录一条警告日志。
 suppress_libraries = [
@@ -577,10 +575,10 @@ disabled_commands = [] # 在命令管理中停用的命令 ID 列表（格式为
 
 [plugin_runtime]
 enabled = true # 是否启用新版插件运行时。
-health_check_interval_sec = 30 # 每隔多少秒检查一次插件运行状态。
+health_check_interval_sec = 30.0 # 每隔多少秒检查一次插件运行状态。
 max_restart_attempts = 3 # 插件 Runner 崩溃后最多自动重启几次。
-runner_spawn_timeout_sec = 30 # 等待插件 Runner 启动完成的最长时间。
-hook_blocking_timeout_sec = 60 # 单个阻塞 Hook 最多允许运行多久。
+runner_spawn_timeout_sec = 30.0 # 等待插件 Runner 启动完成的最长时间。
+hook_blocking_timeout_sec = 60.0 # 单个阻塞 Hook 最多允许运行多久。
 ipc_socket_path = "" # 自定义插件通信 Socket 路径；留空自动生成。
 
 [plugin_runtime.render] # 插件需要网页截图或渲染时使用的浏览器配置。
@@ -597,8 +595,8 @@ launch_args = [
     "--no-zygote",
 ] # 启动浏览器时附加的命令参数。
 concurrency_limit = 2 # 同时最多运行多少个渲染任务。
-startup_timeout_sec = 20 # 浏览器启动或连接的最长等待时间。
-render_timeout_sec = 15 # 单次渲染任务的最长等待时间。
+startup_timeout_sec = 20.0 # 浏览器启动或连接的最长等待时间。
+render_timeout_sec = 15.0 # 单次渲染任务的最长等待时间。
 auto_download_chromium = true # 找不到浏览器时是否自动下载 Chromium。
-download_connection_timeout_sec = 120 # 下载 Chromium 时的连接超时时间。
+download_connection_timeout_sec = 120.0 # 下载 Chromium 时的连接超时时间。
 restart_after_render_count = 200 # 渲染多少次后重启浏览器；0 表示不自动重启。
