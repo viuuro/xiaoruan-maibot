@@ -81,6 +81,13 @@ if [ -z "$PYTHON" ]; then
     echo "      可以设置 MAIBOT_PYTHON 指向一个可用的解释器。" >&2
 fi
 
+# 单独的 --compaction-fix 视为「只装压缩补丁」：
+# 不重装插件、不改 model_config、不填 Key，只动那六个提示词文件。
+PROMPTS_ONLY=0
+if [ "$COMPACTION_FIX" -eq 1 ] && [ "$WITH_PROMPTS" -eq 0 ] && [ "$ENABLE" -eq 0 ]; then
+    PROMPTS_ONLY=1
+fi
+
 echo "=== 部署开始 ==="
 echo "  实例目录：$INSTANCE"
 echo "  载荷目录：$PAYLOAD"
@@ -97,6 +104,9 @@ fi
 echo
 echo "[1/4] 安装插件"
 PLUGIN_DIR="$INSTANCE/plugins/xiaoruan-jev-adapter"
+if [ "$PROMPTS_ONLY" -eq 1 ]; then
+    echo "  跳过（只装压缩补丁模式）"
+else
 if [ -d "$PLUGIN_DIR" ]; then
     echo "  发现已存在的插件，先备份"
     run cp -a "$PLUGIN_DIR" "$BACKUP/xiaoruan-jev-adapter.old"
@@ -106,6 +116,7 @@ run cp -a "$PAYLOAD/plugins/xiaoruan-jev-adapter" "$INSTANCE/plugins/"
 run rm -rf "$PLUGIN_DIR/__pycache__"
 run chown -R root:root "$PLUGIN_DIR"
 echo "  已安装到 $PLUGIN_DIR"
+fi
 
 # ---------- 2. 自定义提示词（默认不动！）----------
 echo
@@ -171,7 +182,9 @@ fi
 echo
 echo "[3/4] 从 model_config.toml 清理 qwen"
 MODEL_CONFIG="$INSTANCE/config/model_config.toml"
-if [ -f "$MODEL_CONFIG" ]; then
+if [ "$PROMPTS_ONLY" -eq 1 ]; then
+    echo "  跳过（只装压缩补丁模式）"
+elif [ -f "$MODEL_CONFIG" ]; then
     run cp -a "$MODEL_CONFIG" "$BACKUP/model_config.toml.old"
     if [ "$DRY_RUN" -eq 1 ]; then
         echo "    [dry-run] 将检查并移除各任务里的 qwen 模型"
@@ -210,6 +223,9 @@ fi
 echo
 echo "[4/4] 配置决策后端 Key"
 PLUGIN_CONFIG="$PLUGIN_DIR/config.toml"
+if [ "$PROMPTS_ONLY" -eq 1 ]; then
+    echo "  跳过（只装压缩补丁模式）"
+elif [ -f "$PLUGIN_DIR/config.toml.example" ]; then
 cat > /tmp/.xiaoruan_config_bootstrap.py <<'PYEOF'
 import sys
 
@@ -266,6 +282,9 @@ else
     chown root:root "$PLUGIN_CONFIG" 2>/dev/null || true
     chmod 600 "$PLUGIN_CONFIG" 2>/dev/null || true
 fi
+else
+    echo "  缺少配置文件，跳过"
+fi
 
 # ---------- 可选：启用 ----------
 if [ "$ENABLE" -eq 1 ] && [ "$DRY_RUN" -eq 0 ]; then
@@ -289,6 +308,18 @@ if [ "$DRY_RUN" -eq 0 ]; then
     echo "  备份：$BACKUP"
 fi
 echo
+
+if [ "$PROMPTS_ONLY" -eq 1 ]; then
+    echo "本次只安装了上下文压缩提示词补丁，插件和配置都没动。"
+    echo
+    echo "下一步必须重启服务，否则内存里的旧压缩摘要还在："
+    echo "  systemctl restart maibot.service"
+    echo
+    echo "重启后验证（应搜不到任何结果）："
+    echo "  grep -rl '习惯每条消息带表情包' /opt/xiaoruan/logs/maisaka_prompt/planner/"
+    exit 0
+fi
+
 if [ "$ENABLE" -eq 0 ]; then
     echo "插件当前是停用状态。启用方法："
     echo "  sudo bash deploy.sh --enable"
