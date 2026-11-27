@@ -6,6 +6,7 @@
 #   sudo bash deploy.sh --enable           # 同上，并启用插件
 #   sudo bash deploy.sh --with-prompts     # 额外部署记忆规范提示词（已有则拒绝）
 #   sudo bash deploy.sh --with-prompts --force-prompts   # 强制覆盖提示词（先备份）
+#   sudo bash deploy.sh --compaction-fix   # 只装上下文压缩提示词补丁（不动其他提示词）
 #   sudo bash deploy.sh --dry-run          # 只看会做什么，不改任何文件
 #
 # 做的事：
@@ -29,12 +30,14 @@ DRY_RUN=0
 ENABLE=0
 WITH_PROMPTS=0
 FORCE_PROMPTS=0
+COMPACTION_FIX=0
 for arg in "$@"; do
     case "$arg" in
-        --dry-run)       DRY_RUN=1 ;;
-        --enable)        ENABLE=1 ;;
-        --with-prompts)  WITH_PROMPTS=1 ;;
-        --force-prompts) WITH_PROMPTS=1; FORCE_PROMPTS=1 ;;
+        --dry-run)        DRY_RUN=1 ;;
+        --enable)         ENABLE=1 ;;
+        --with-prompts)   WITH_PROMPTS=1 ;;
+        --force-prompts)  WITH_PROMPTS=1; FORCE_PROMPTS=1 ;;
+        --compaction-fix) COMPACTION_FIX=1 ;;
         *) echo "未知参数：$arg" >&2; exit 2 ;;
     esac
 done
@@ -81,7 +84,8 @@ fi
 echo "=== 部署开始 ==="
 echo "  实例目录：$INSTANCE"
 echo "  载荷目录：$PAYLOAD"
-echo "  提示词：$([ "$WITH_PROMPTS" -eq 1 ] && echo '将部署' || echo '保持不变（默认）')"
+echo "  提示词：$([ "$WITH_PROMPTS" -eq 1 ] && echo '将部署记忆规范' || echo '保持不变（默认）')"
+echo "  压缩补丁：$([ "$COMPACTION_FIX" -eq 1 ] && echo '将安装' || echo '不安装')"
 if [ "$DRY_RUN" -eq 1 ]; then
     echo "  模式：DRY RUN（不会修改任何文件）"
 else
@@ -138,6 +142,29 @@ else
             echo "  $locale ✓"
         fi
     done
+fi
+
+# ---------- 2b. 上下文压缩提示词补丁 ----------
+if [ "$COMPACTION_FIX" -eq 1 ]; then
+    echo
+    echo "[2b/4] 上下文压缩提示词补丁"
+    for locale in zh-CN en-US ja-JP; do
+        for name in context_compaction.prompt context_compaction_focus.prompt; do
+            src="$PAYLOAD/prompts/$locale/main/$name"
+            [ -f "$src" ] || continue
+            dst="$CUSTOM/$locale/main/$name"
+            if [ -f "$dst" ] && [ "$DRY_RUN" -eq 0 ]; then
+                run cp -a "$dst" "$BACKUP/prompt-$locale-$name.old"
+                echo "  已备份旧文件: $locale/$name"
+            fi
+            run mkdir -p "$CUSTOM/$locale/main"
+            run cp -a "$src" "$dst"
+            run chown -R root:root "$CUSTOM/$locale"
+            echo "  $locale/$name ✓"
+        done
+    done
+    echo "  说明：这个补丁让压缩摘要不再把发送习惯写成人物特征，"
+    echo "        避免「习惯每条消息带表情包」这类描述被反复强化。"
 fi
 
 # ---------- 3. 清理 model_config 里的 qwen ----------
