@@ -1,6 +1,6 @@
 {
   "manifest_version": 2,
-  "version": "0.1.0",
+  "version": "0.2.1",
   "name": "小软 · Jev 决策适配",
   "description": "把 TypeSafe System One 的 Choice / Score / Noul 三种决策原语搬到 MaiBot，推理后端用宿主已配置的 LLM。接口与 Jev 对齐，将来可平滑换成真 Jev。",
   "author": {

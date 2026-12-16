@@ -235,6 +235,21 @@ class JevAdapterPlugin(MaiBotPlugin):
             self._error_count,
         )
 
+    async def on_config_update(self, scope: str, config_data: Dict[str, Any], version: str) -> None:
+        """配置热更新后重新打印一次后端状态。"""
+
+        del config_data, version
+        if scope == "self":
+            cfg = self.config.backend.jev
+            self.ctx.logger.info(
+                "Jev 决策适配配置已更新：后端=%s",
+                describe_backend(
+                    self._backend_kind(),
+                    model=cfg.model,
+                    has_key=bool(resolve_api_key(cfg.api_key, cfg.api_key_env)),
+                ),
+            )
+
     # ===== 内部 =====
 
     def _backend_kind(self) -> str:
@@ -679,3 +694,9 @@ class JevAdapterPlugin(MaiBotPlugin):
             "answer_mode": self.config.decision.answer_mode,
             "last_diagnostics": self._last_diagnostics,
         }
+
+
+def create_plugin() -> JevAdapterPlugin:
+    """创建 Jev 决策适配插件实例。"""
+
+    return JevAdapterPlugin()
