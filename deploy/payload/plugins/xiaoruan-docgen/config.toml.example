@@ -1,0 +1,21 @@
+[plugin]
+enabled = false
+config_version = "0.1.0"
+
+[doc]
+# 默认输出格式：md / docx / pdf
+default_format = "md"
+# 正文最大字符数，超过直接拒绝
+max_content_chars = 20000
+# 单次转换超时（秒）
+timeout_seconds = 60.0
+
+[tooling]
+# pandoc 的路径或命令名；生成 docx 需要
+pandoc_path = "pandoc"
+# LibreOffice soffice 的路径或命令名；生成 pdf 需要
+soffice_path = "soffice"
+# 可选：pandoc 用的样式模板 docx 绝对路径
+reference_docx = ""
+# pandoc 代码高亮主题
+highlight_style = "tango"

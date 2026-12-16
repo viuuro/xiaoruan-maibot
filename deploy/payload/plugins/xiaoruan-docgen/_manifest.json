@@ -1,0 +1,47 @@
+{
+  "manifest_version": 2,
+  "version": "0.1.0",
+  "name": "小软 · 文档生成",
+  "description": "把小软在对话里写的内容（讲解、步骤、代码示例）打包成 Markdown / Word / PDF 文件发回聊天。",
+  "author": {
+    "name": "ZHEhao423",
+    "url": "https://github.com/ZHEhao423"
+  },
+  "license": "MIT",
+  "urls": {
+    "repository": "https://github.com/ZHEhao423/xiaoruan-docgen",
+    "homepage": "https://github.com/ZHEhao423/xiaoruan-docgen",
+    "issues": "https://github.com/ZHEhao423/xiaoruan-docgen/issues"
+  },
+  "changelog": "CHANGELOG.md",
+  "host_application": {
+    "min_version": "1.4.0",
+    "max_version": "1.99.99"
+  },
+  "sdk": {
+    "min_version": "2.23.0",
+    "max_version": "2.99.99"
+  },
+  "dependencies": [],
+  "display": {
+    "icon": {
+      "type": "local",
+      "value": "assets/icon.svg",
+      "fallback": "file-text",
+      "background": "#1C272C"
+    }
+  },
+  "capabilities": [
+    "files.upload",
+    "files.send",
+    "config.get"
+  ],
+  "i18n": {
+    "default_locale": "zh-CN",
+    "locales_path": "_locales",
+    "supported_locales": [
+      "zh-CN"
+    ]
+  },
+  "id": "ZHEhao423.xiaoruan-docgen"
+}

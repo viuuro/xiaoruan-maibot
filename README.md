@@ -34,11 +34,14 @@ MEMORY-POLICY.md              # 长期记忆入库规范
 | 主程序 | **MaiBot 1.4.5** | Python 3.12+，负责对话编排、记忆、插件运行时 |
 | QQ 接入 | **SnowLuma 2.4.2** | Node.js 24.22.1+ 的 QQ 客户端互操作运行时，输出 OneBot v11 |
 | 协议 | **OneBot v11** | 正向 WebSocket，`127.0.0.1:3001` |
-| 对话模型 | **DeepSeek** `deepseek-v4-flash` | Planner / Replyer / 表情打标等任务 |
+| 对话模型（Planner） | **DeepSeek** `deepseek-v4-flash` | 决策、工具调用、记忆学习（learner 例外，见下） |
+| 对话模型（Replyer） | **Gemini 3.8 Flash**（ZFRelay 中转） | 角色扮演/生成回复；`sequential` 策略，失败自动降级 `deepseek-v4-flash` |
 | 视觉模型 | **DeepSeek** `deepseek-flash-vision` | 图片理解、GIF 动图识别 |
 | 文本嵌入 | **SiliconFlow** `BAAI/bge-m3` | 1024 维，用于记忆向量化与表情语义匹配；`dimension_request_mode = explicit` |
 | 图片嵌入 | 暂未启用 | 原计划的 `multimodal-embedding-v1` 未配置，图片记忆通道保持关闭 |
 | 长期记忆 | **A_Memorix** | 已启用：SQLite + FTS5 稀疏 + bge-m3 向量双通道，关闭了记忆衰减（防名册类知识被裁剪） |
+
+> 表达/黑话学习（`learner` 任务）同样只走 `gemini-3.8-flash`，中转不可用时学习直接失败，不会退回 DeepSeek。
 
 ### 备用接入路线
 
@@ -59,10 +62,11 @@ NapCat + `maibot-team.napcat-adapter` 同样可用，配置文件在 `napcat/` �
 | 插件 | 作用 | 状态 |
 |---|---|---|
 | `TAIY2020.smart_poke_plugin` | 智能戳一戳：被拍时按场景决定要不要回应、用文字还是表情，带限频与反刷屏 | 运行中 |
-| `WiseXin.character-disguise` | 去 AI 味：去句号、去 Markdown、限长、清理 AI 套路句式 | 运行中，群聊限 30 字 |
+| `WiseXin.character-disguise` | 去 AI 味：去句号、去 Markdown、限长、清理 AI 套路句式 | 仅私聊生效（群聊已关闭，避免压平 Gemini 的语气） |
 | `hsd221.emoji-text-selector` | 表情包文案选择，配合语义匹配挑选合适的图 | 运行中 |
 | `github.fabiocsa.read-gif` | GIF 动图识别，把动图拆帧交给视觉模型描述 | 运行中 |
 | `xxxxx7258.google-search-plugin` | 联网搜索，让小软能查资料再回答 | 运行中 |
+| `ZHEhao423.xiaoruan-docgen` | 把小软写的内容打包成 md / docx / pdf 发回聊天；需 `[capabilities] files = true`，docx/pdf 另需 pandoc + LibreOffice | 已安装，默认停用（WebUI 启用） |
 
 ### 语音（尚未启用）
 

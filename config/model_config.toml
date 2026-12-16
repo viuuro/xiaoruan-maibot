@@ -8,10 +8,10 @@ preview_chars = 4000 # 单次返回的内容预览字数，完整内容通过 re
 model_list = ["联网"] # 选择一个 web.services 中的联网服务名称；留空不开放统一联网工具。
 
 [model_task_config.replyer] # 回复模型，影响麦麦的回复表现
-model_list = ["deepseek-v4-flash"] # 使用的模型列表, 每个元素对应上面的模型名称(name)
+model_list = ["gemini-3.8-flash", "deepseek-v4-flash"] # 使用的模型列表, 每个元素对应上面的模型名称(name)
 max_tokens = 8192 # 任务最大输出token数
 temperature = 1.0 # 模型温度
-selection_strategy = "random" # 模型选择策略：balance（负载均衡）、random（随机选择）或 sequential（按配置顺序优先选择）
+selection_strategy = "sequential" # 模型选择策略：balance（负载均衡）、random（随机选择）或 sequential（按配置顺序优先选择）
 hard_timeout = 240.0 # 任务硬超时（秒），到点未返回则取消请求并尝试切换下一个模型；防止上游代理静默排队导致主循环饥饿
 
 [model_task_config.planner] # 规划模型，决定麦麦的行动，需要有一定Agent能力的模型
@@ -36,10 +36,10 @@ selection_strategy = "random" # 模型选择策略：balance（负载均衡）�
 hard_timeout = 120.0 # 任务硬超时（秒），到点未返回则取消请求并尝试切换下一个模型；防止上游代理静默排队导致主循环饥饿
 
 [model_task_config.learner] # 学习模型配置，用于表达方式学习和黑话学习；留空时用 utils 模型
-model_list = ["deepseek-v4-flash"] # 使用的模型列表, 每个元素对应上面的模型名称(name)
+model_list = ["gemini-3.8-flash"] # 使用的模型列表, 每个元素对应上面的模型名称(name)
 max_tokens = 8192 # 任务最大输出token数
 temperature = 0.7 # 模型温度
-selection_strategy = "balance" # 模型选择策略：balance（负载均衡）、random（随机选择）或 sequential（按配置顺序优先选择）
+selection_strategy = "sequential" # 模型选择策略：balance（负载均衡）、random（随机选择）或 sequential（按配置顺序优先选择）
 hard_timeout = 120.0 # 任务硬超时（秒），到点未返回则取消请求并尝试切换下一个模型；防止上游代理静默排队导致主循环饥饿
 
 [model_task_config.fast_model] # 快速模型配置，用于表达方式选择、回复断句等需要快速完成的小任务，建议选择响应快的模型；留空时用 utils 模型

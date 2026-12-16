@@ -10,8 +10,8 @@
 #   sudo bash deploy.sh --dry-run          # 只看会做什么，不改任何文件
 #
 # 做的事：
-#   1. 安装 xiaoruan-jev-adapter 插件到 /opt/xiaoruan/plugins/
-#   2. （仅 --with-prompts）部署记忆入库规范提示词到 data/custom_prompts/
+#   1. 安装 xiaoruan-jev-adapter 与 xiaoruan-docgen 插件到 /opt/xiaoruan/plugins/
+#   2. （仅 --with-prompts）部署提示词覆盖（记忆规范 + 上下文压缩补丁）到 data/custom_prompts/
 #   3. 从 model_config.toml 里清掉 qwen（决策专用模型不该参与生成场景）
 #   4. 从 host/model_catalog.toml 取阿里云 Key，填进插件的决策后端配置
 #
@@ -116,6 +116,21 @@ run cp -a "$PAYLOAD/plugins/xiaoruan-jev-adapter" "$INSTANCE/plugins/"
 run rm -rf "$PLUGIN_DIR/__pycache__"
 run chown -R root:root "$PLUGIN_DIR"
 echo "  已安装到 $PLUGIN_DIR"
+fi
+
+DOCGEN_SRC="$PAYLOAD/plugins/xiaoruan-docgen"
+if [ "$PROMPTS_ONLY" -eq 0 ] && [ -d "$DOCGEN_SRC" ]; then
+    DOCGEN_DIR="$INSTANCE/plugins/xiaoruan-docgen"
+    if [ -d "$DOCGEN_DIR" ]; then
+        echo "  发现已存在的文档生成插件，先备份"
+        run cp -a "$DOCGEN_DIR" "$BACKUP/xiaoruan-docgen.old"
+    fi
+    run mkdir -p "$INSTANCE/plugins"
+    run cp -a "$DOCGEN_SRC" "$INSTANCE/plugins/"
+    run chown -R root:root "$DOCGEN_DIR"
+    run find "$DOCGEN_DIR" -type d -exec chmod 755 {} +
+    run find "$DOCGEN_DIR" -type f -exec chmod 644 {} +
+    echo "  已安装文档生成插件到 $DOCGEN_DIR（默认停用，可在 WebUI 启用）"
 fi
 
 # ---------- 2. 自定义提示词（默认不动！）----------
