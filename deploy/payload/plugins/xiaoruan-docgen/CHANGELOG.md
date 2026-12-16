@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1
+
+### 细节
+
+- 补上 SDK 插件契约：新增 `create_plugin()` 工厂函数和 `on_unload` / `on_config_update` 生命周期方法
+  （缺少时加载器会报「缺少 create_plugin 工厂函数且未检测到旧版 BasePlugin」）
+
 ## 0.1.0
 
 ### 主要功能

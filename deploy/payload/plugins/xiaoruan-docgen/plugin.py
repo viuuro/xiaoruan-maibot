@@ -109,6 +109,19 @@ class DocGenPlugin(MaiBotPlugin):
             self.config.doc.default_format,
         )
 
+    async def on_unload(self) -> None:
+        """卸载前的回调，当前没有需要清理的资源。"""
+
+    async def on_config_update(self, scope: str, config_data: Dict[str, Any], version: str) -> None:
+        """配置热更新后重新打印工具链状态。"""
+
+        del config_data, version
+        if scope == "self":
+            self.ctx.logger.info(
+                "文档生成插件配置已更新：%s",
+                describe_toolchain(self._toolchain()),
+            )
+
     @Tool(
         "create_doc",
         description=(
@@ -208,3 +221,9 @@ class DocGenPlugin(MaiBotPlugin):
             or "",
             "default_format": self.config.doc.default_format,
         }
+
+
+def create_plugin() -> DocGenPlugin:
+    """创建文档生成插件实例。"""
+
+    return DocGenPlugin()

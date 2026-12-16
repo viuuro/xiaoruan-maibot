@@ -1,6 +1,6 @@
 {
   "manifest_version": 2,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "name": "小软 · 文档生成",
   "description": "把小软在对话里写的内容（讲解、步骤、代码示例）打包成 Markdown / Word / PDF 文件发回聊天。",
   "author": {
